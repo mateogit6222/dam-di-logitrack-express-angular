@@ -1,21 +1,76 @@
 <ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>LogiTrack Express · Cinta</ion-title>
+  </ion-toolbar>
+
   <ion-toolbar>
-    <ion-title> Blank </ion-title>
+    <ion-searchbar
+      placeholder="Buscar tracking (LTK-XXXX-ES)"
+      [debounce]="200"
+      (ionInput)="onSearchInput($event)"
+      aria-label="Buscar paquete por código de seguimiento"
+    ></ion-searchbar>
+  </ion-toolbar>
+
+  <ion-toolbar>
+    <ion-item lines="none">
+      <ion-select
+        label="Prioridad"
+        labelPlacement="stacked"
+        [value]="selectedPriority()"
+        (ionChange)="onPriorityChange($event)"
+        interface="popover"
+      >
+        <ion-select-option value="ALL">Todas</ion-select-option>
+        <ion-select-option value="CRITICAL">CRITICAL</ion-select-option>
+        <ion-select-option value="STANDARD">STANDARD</ion-select-option>
+        <ion-select-option value="LOW">LOW</ion-select-option>
+      </ion-select>
+    </ion-item>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Blank</ion-title>
-    </ion-toolbar>
-  </ion-header>
+  <ion-list>
+    @for (pkg of filteredPackages(); track pkg.id) {
+      <ion-item-sliding>
+        <ion-item
+          class="package-item"
+          [class.status-in-transit]="pkg.status === 'IN_TRANSIT'"
+          [class.status-inspected]="pkg.status === 'INSPECTED'"
+          [class.status-rejected]="pkg.status === 'REJECTED'"
+        >
+          <ion-label>
+            <h2>{{ pkg.trackingCode }} · {{ pkg.destinationHub }}</h2>
+            <p>Peso: {{ pkg.weightKg | number: '1.1-1' }} kg</p>
+          </ion-label>
 
-  <div id="container">
-    <strong>Ready to create an app?</strong>
-    <p>
-      Start with Ionic
-      <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a>
-    </p>
-  </div>
+          <ion-badge slot="end" [color]="getPriorityColor(pkg.priority)">
+            {{ pkg.priority }}
+          </ion-badge>
+
+          @if (pkg.status !== 'IN_TRANSIT') {
+            <ion-badge slot="end" class="status-pill">
+              {{ getStatusLabel(pkg.status) }}
+            </ion-badge>
+          }
+        </ion-item>
+
+        <ion-item-options side="end">
+          <ion-item-option color="success" (click)="updateStatus(pkg.id, 'INSPECTED')">
+            Inspeccionar
+          </ion-item-option>
+          <ion-item-option color="danger" (click)="updateStatus(pkg.id, 'REJECTED')">
+            Rechazar
+          </ion-item-option>
+        </ion-item-options>
+      </ion-item-sliding>
+    } @empty {
+      <ion-item lines="none">
+        <ion-label class="ion-text-center">
+          <p>No hay paquetes que coincidan con el filtro actual.</p>
+        </ion-label>
+      </ion-item>
+    }
+  </ion-list>
 </ion-content>
