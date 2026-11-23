@@ -18,6 +18,10 @@ import {
 } from '@ionic/angular';
 import { PackagePriority, PackageStatus, WarehousePackage } from '../models/package.model';
 import { PackageService } from '../services/package.service';
+import {
+  PackageStatusChangeEvent,
+  WarehousePackageComponent,
+} from '../components/warehouse-package/warehouse-package.component';
 
 type PriorityFilter = 'ALL' | PackagePriority;
 
@@ -42,6 +46,7 @@ type PriorityFilter = 'ALL' | PackagePriority;
     IonItemOptions,
     IonLabel,
     IonBadge,
+    WarehousePackageComponent,
   ],
 })
 export class HomePage {
@@ -73,6 +78,10 @@ export class HomePage {
   onPriorityChange(event: CustomEvent): void {
     const value = (event.detail as { value?: PriorityFilter }).value ?? 'ALL';
     this.selectedPriority.set(value);
+  }
+
+  onPackageStatusChange(event: PackageStatusChangeEvent): void {
+    this.packageService.updatePackageStatus(event.id, event.newStatus);
   }
 
   updateStatus(id: string, newStatus: PackageStatus): void {

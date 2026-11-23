@@ -1,0 +1,39 @@
+<ion-item
+  class="package-card"
+  [class.status-in-transit]="pkg().status === 'IN_TRANSIT'"
+  [class.status-inspected]="pkg().status === 'INSPECTED'"
+  [class.status-rejected]="pkg().status === 'REJECTED'"
+>
+  <ion-label>
+    <h2>{{ pkg().trackingCode }} · {{ pkg().destinationHub }}</h2>
+    <p>Peso: {{ pkg().weightKg | number: '1.1-1' }} kg</p>
+  </ion-label>
+
+  <ion-badge slot="end" [color]="getPriorityColor(pkg().priority)">
+    {{ pkg().priority }}
+  </ion-badge>
+
+  <ion-badge slot="end" class="status-badge">
+    {{ getStatusLabel(pkg().status) }}
+  </ion-badge>
+
+  <div slot="end" class="action-buttons">
+    <ion-button
+      fill="clear"
+      color="success"
+      aria-label="Marcar paquete como inspeccionado"
+      (click)="emitStatus('INSPECTED')"
+    >
+      <ion-icon slot="icon-only" name="checkmark-circle-outline"></ion-icon>
+    </ion-button>
+
+    <ion-button
+      fill="clear"
+      color="danger"
+      aria-label="Marcar paquete como rechazado"
+      (click)="emitStatus('REJECTED')"
+    >
+      <ion-icon slot="icon-only" name="close-circle-outline"></ion-icon>
+    </ion-button>
+  </div>
+</ion-item>

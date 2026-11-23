@@ -1,0 +1,26 @@
+.package-card {
+  border-left: 4px solid var(--ion-color-medium);
+  transition: border-color 0.2s ease;
+
+  &.status-in-transit {
+    border-left-color: var(--ion-color-primary);
+  }
+
+  &.status-inspected {
+    border-left-color: var(--ion-color-success);
+  }
+
+  &.status-rejected {
+    border-left-color: var(--ion-color-danger);
+  }
+}
+
+.status-badge {
+  margin-left: 6px;
+}
+
+.action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}

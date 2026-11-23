@@ -34,27 +34,10 @@
   <ion-list>
     @for (pkg of filteredPackages(); track pkg.id) {
       <ion-item-sliding>
-        <ion-item
-          class="package-item"
-          [class.status-in-transit]="pkg.status === 'IN_TRANSIT'"
-          [class.status-inspected]="pkg.status === 'INSPECTED'"
-          [class.status-rejected]="pkg.status === 'REJECTED'"
-        >
-          <ion-label>
-            <h2>{{ pkg.trackingCode }} · {{ pkg.destinationHub }}</h2>
-            <p>Peso: {{ pkg.weightKg | number: '1.1-1' }} kg</p>
-          </ion-label>
-
-          <ion-badge slot="end" [color]="getPriorityColor(pkg.priority)">
-            {{ pkg.priority }}
-          </ion-badge>
-
-          @if (pkg.status !== 'IN_TRANSIT') {
-            <ion-badge slot="end" class="status-pill">
-              {{ getStatusLabel(pkg.status) }}
-            </ion-badge>
-          }
-        </ion-item>
+        <app-warehouse-package
+          [pkg]="pkg"
+          (statusChange)="onPackageStatusChange($event)"
+        ></app-warehouse-package>
 
         <ion-item-options side="end">
           <ion-item-option color="success" (click)="updateStatus(pkg.id, 'INSPECTED')">
