@@ -9,31 +9,43 @@
     <p>Peso: {{ pkg().weightKg | number: '1.1-1' }} kg</p>
   </ion-label>
 
-  <ion-badge slot="end" [color]="getPriorityColor(pkg().priority)">
+  <ion-badge
+    slot="end"
+    class="priority-badge"
+    [attr.data-priority]="pkg().priority"
+    [attr.aria-label]="'Prioridad ' + pkg().priority"
+  >
     {{ pkg().priority }}
   </ion-badge>
 
-  <ion-badge slot="end" class="status-badge">
+  <ion-badge
+    slot="end"
+    class="status-badge"
+    [attr.data-status]="pkg().status"
+    [attr.aria-label]="'Estado ' + getStatusLabel(pkg().status)"
+  >
     {{ getStatusLabel(pkg().status) }}
   </ion-badge>
 
-  <div slot="end" class="action-buttons">
+  <div slot="end" class="action-buttons" role="group" aria-label="Acciones rápidas de paquete">
     <ion-button
-      fill="clear"
-      color="success"
-      aria-label="Marcar paquete como inspeccionado"
+      type="button"
+      fill="solid"
+      class="action-btn action-btn--inspect"
+      [attr.aria-label]="'Marcar paquete ' + pkg().trackingCode + ' como inspeccionado'"
       (click)="emitStatus('INSPECTED')"
     >
-      <ion-icon slot="icon-only" name="checkmark-circle-outline"></ion-icon>
+      <ion-icon slot="icon-only" name="checkmark-circle-outline" aria-hidden="true"></ion-icon>
     </ion-button>
 
     <ion-button
-      fill="clear"
-      color="danger"
-      aria-label="Marcar paquete como rechazado"
+      type="button"
+      fill="solid"
+      class="action-btn action-btn--reject"
+      [attr.aria-label]="'Marcar paquete ' + pkg().trackingCode + ' como rechazado'"
       (click)="emitStatus('REJECTED')"
     >
-      <ion-icon slot="icon-only" name="close-circle-outline"></ion-icon>
+      <ion-icon slot="icon-only" name="close-circle-outline" aria-hidden="true"></ion-icon>
     </ion-button>
   </div>
 </ion-item>

@@ -5,22 +5,23 @@
 
   <ion-toolbar>
     <ion-searchbar
-      placeholder="Buscar tracking (LTK-XXXX-ES)"
-      [debounce]="200"
-      (ionInput)="onSearchInput($event)"
-      aria-label="Buscar paquete por código de seguimiento"
-    ></ion-searchbar>
+  placeholder="Buscar tracking (LTK-XXXX-ES)"
+  [debounce]="200"
+  (ionInput)="onSearchInput($event)"
+  aria-label="Buscar paquete por código de seguimiento o centro de destino"
+></ion-searchbar>
   </ion-toolbar>
 
   <ion-toolbar>
     <ion-item lines="none">
       <ion-select
-        label="Prioridad"
-        labelPlacement="stacked"
-        [value]="selectedPriority()"
-        (ionChange)="onPriorityChange($event)"
-        interface="popover"
-      >
+  label="Filtrar por prioridad"
+  labelPlacement="stacked"
+  aria-label="Filtrar paquetes por prioridad"
+  [value]="selectedPriority()"
+  (ionChange)="onPriorityChange($event)"
+  interface="popover"
+>
         <ion-select-option value="ALL">Todas</ion-select-option>
         <ion-select-option value="CRITICAL">CRITICAL</ion-select-option>
         <ion-select-option value="STANDARD">STANDARD</ion-select-option>
