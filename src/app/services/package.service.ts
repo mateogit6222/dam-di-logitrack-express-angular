@@ -1,5 +1,7 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { PackageStatus, WarehousePackage } from '../models/package.model';
+import { PackagePriority, PackageStatus, WarehousePackage } from '../models/package.model';
+
+export type PriorityFilter = 'ALL' | PackagePriority;
 
 const INITIAL_PACKAGES: readonly WarehousePackage[] = [
   {
@@ -36,9 +38,36 @@ const INITIAL_PACKAGES: readonly WarehousePackage[] = [
 })
 export class PackageService {
   private readonly _packages = signal<WarehousePackage[]>([...INITIAL_PACKAGES]);
+  private readonly _searchQuery = signal<string>('');
+  private readonly _priorityFilter = signal<PriorityFilter>('ALL');
 
   readonly packages = this._packages.asReadonly();
+  readonly searchQuery = this._searchQuery.asReadonly();
+  readonly priorityFilter = this._priorityFilter.asReadonly();
   readonly totalCount = computed(() => this._packages().length);
+
+  readonly filteredPackages = computed<WarehousePackage[]>(() => {
+    const query = this._searchQuery().trim().toLowerCase();
+    const priority = this._priorityFilter();
+
+    return this._packages().filter((pkg) => {
+      const matchesPriority = priority === 'ALL' || pkg.priority === priority;
+      const matchesQuery =
+        query.length === 0 ||
+        pkg.trackingCode.toLowerCase().includes(query) ||
+        pkg.destinationHub.toLowerCase().includes(query);
+
+      return matchesPriority && matchesQuery;
+    });
+  });
+
+  setSearchQuery(query: string): void {
+    this._searchQuery.set(query);
+  }
+
+  setPriorityFilter(priority: PriorityFilter): void {
+    this._priorityFilter.set(priority);
+  }
 
   updatePackageStatus(id: string, newStatus: PackageStatus): void {
     this._packages.update((current) =>
