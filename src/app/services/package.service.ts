@@ -1,5 +1,6 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { PackagePriority, PackageStatus, WarehousePackage } from '../models/package.model';
+
+import type { PackagePriority, PackageStatus, WarehousePackage } from '../models/package.model';
 
 export type PriorityFilter = 'ALL' | PackagePriority;
 
@@ -70,8 +71,6 @@ export class PackageService {
   }
 
   updatePackageStatus(id: string, newStatus: PackageStatus): void {
-    this._packages.update((current) =>
-      current.map((pkg) => (pkg.id === id ? { ...pkg, status: newStatus } : pkg))
-    );
+    this._packages.update((current) => current.map((pkg) => (pkg.id === id ? { ...pkg, status: newStatus } : pkg)));
   }
 }

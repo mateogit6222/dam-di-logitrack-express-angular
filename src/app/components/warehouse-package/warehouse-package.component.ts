@@ -1,9 +1,10 @@
-import { Component, EventEmitter, Output, input } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
+import { Component, EventEmitter, Output, input } from '@angular/core';
 import { IonBadge, IonButton, IonIcon, IonItem, IonLabel } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { checkmarkCircleOutline, closeCircleOutline } from 'ionicons/icons';
-import { WarehousePackage } from '../../models/package.model';
+
+import type { WarehousePackage } from '../../models/package.model';
 
 export interface PackageStatusChangeEvent {
   id: string;
@@ -34,17 +35,6 @@ export class WarehousePackageComponent {
       id: this.pkg().id,
       newStatus,
     });
-  }
-
-  getPriorityColor(priority: WarehousePackage['priority']): string {
-    switch (priority) {
-      case 'CRITICAL':
-        return 'danger';
-      case 'STANDARD':
-        return 'warning';
-      case 'LOW':
-        return 'medium';
-    }
   }
 
   getStatusLabel(status: WarehousePackage['status']): string {
