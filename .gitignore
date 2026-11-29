@@ -76,3 +76,9 @@ Thumbs.db
 /playwright/.cache/
 
 .evidencias
+
+# Environment secrets
+.env
+.env.local
+.env.*.local
+!.env.example

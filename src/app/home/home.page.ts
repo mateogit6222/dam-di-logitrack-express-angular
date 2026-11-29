@@ -8,6 +8,7 @@ import {
   IonItemSliding,
   IonLabel,
   IonList,
+  IonProgressBar,
   IonSearchbar,
   IonSelect,
   IonSelectOption,
@@ -35,6 +36,7 @@ import { PackageService, type PriorityFilter } from '../services/package.service
     IonSelect,
     IonSelectOption,
     IonContent,
+    IonProgressBar,
     IonList,
     IonItemSliding,
     IonItem,
@@ -50,6 +52,8 @@ export class HomePage {
   readonly searchQuery = this.packageService.searchQuery;
   readonly selectedPriority = this.packageService.priorityFilter;
   readonly filteredPackages = this.packageService.filteredPackages;
+  readonly isLoading = this.packageService.isLoading;
+  readonly errorMessage = this.packageService.errorMessage;
 
   onSearchInput(event: CustomEvent): void {
     const value = (event.detail as { value?: string | null }).value ?? '';

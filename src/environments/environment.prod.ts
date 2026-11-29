@@ -1,3 +1,9 @@
-export const environment = {
+import type { AppEnvironment } from './environment.model';
+
+export const environment: AppEnvironment = {
   production: true,
+  supabase: {
+    url: '',
+    anonKey: '',
+  },
 };

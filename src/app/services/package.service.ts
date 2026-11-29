@@ -1,10 +1,13 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 
 import type { PackagePriority, PackageStatus, WarehousePackage } from '../models/package.model';
 
-export type PriorityFilter = 'ALL' | PackagePriority;
+import { SupabaseService } from './supabase.service';
 
-const INITIAL_PACKAGES: readonly WarehousePackage[] = [
+export type PriorityFilter = 'ALL' | PackagePriority;
+export type PackageDataSource = 'memory' | 'supabase';
+
+export const INITIAL_PACKAGES: readonly WarehousePackage[] = [
   {
     id: '550e8400-e29b-41d4-a716-446655440001',
     trackingCode: 'LTK-1042-ES',
@@ -38,13 +41,21 @@ const INITIAL_PACKAGES: readonly WarehousePackage[] = [
   providedIn: 'root',
 })
 export class PackageService {
+  private readonly supabaseService = inject(SupabaseService);
+
   private readonly _packages = signal<WarehousePackage[]>([...INITIAL_PACKAGES]);
   private readonly _searchQuery = signal<string>('');
   private readonly _priorityFilter = signal<PriorityFilter>('ALL');
+  private readonly _isLoading = signal<boolean>(false);
+  private readonly _errorMessage = signal<string | null>(null);
+  private readonly _dataSource = signal<PackageDataSource>('memory');
 
   readonly packages = this._packages.asReadonly();
   readonly searchQuery = this._searchQuery.asReadonly();
   readonly priorityFilter = this._priorityFilter.asReadonly();
+  readonly isLoading = this._isLoading.asReadonly();
+  readonly errorMessage = this._errorMessage.asReadonly();
+  readonly dataSource = this._dataSource.asReadonly();
   readonly totalCount = computed(() => this._packages().length);
 
   readonly filteredPackages = computed<WarehousePackage[]>(() => {
@@ -62,6 +73,36 @@ export class PackageService {
     });
   });
 
+  constructor() {
+    if (this.supabaseService.isConfigured) {
+      void this.loadPackages();
+    }
+  }
+
+  async loadPackages(): Promise<void> {
+    if (!this.supabaseService.isConfigured) {
+      this._dataSource.set('memory');
+      this._errorMessage.set(null);
+      return;
+    }
+
+    this._isLoading.set(true);
+    this._errorMessage.set(null);
+
+    try {
+      const remotePackages = await this.supabaseService.fetchPackages();
+      if (remotePackages !== null) {
+        this._packages.set(remotePackages);
+        this._dataSource.set('supabase');
+      }
+    } catch {
+      this._dataSource.set('memory');
+      this._errorMessage.set('No se pudo conectar con Supabase. Mostrando datos locales de respaldo.');
+    } finally {
+      this._isLoading.set(false);
+    }
+  }
+
   setSearchQuery(query: string): void {
     this._searchQuery.set(query);
   }
@@ -72,5 +113,22 @@ export class PackageService {
 
   updatePackageStatus(id: string, newStatus: PackageStatus): void {
     this._packages.update((current) => current.map((pkg) => (pkg.id === id ? { ...pkg, status: newStatus } : pkg)));
+
+    if (this.supabaseService.isConfigured) {
+      void this.persistStatusChange(id, newStatus);
+    }
+  }
+
+  private async persistStatusChange(id: string, newStatus: PackageStatus): Promise<void> {
+    try {
+      const updated = await this.supabaseService.updatePackageStatus(id, newStatus);
+      if (updated) {
+        this._dataSource.set('supabase');
+        this._errorMessage.set(null);
+      }
+    } catch {
+      this._dataSource.set('memory');
+      this._errorMessage.set('Sin conexión con Supabase: cambio guardado solo en memoria local.');
+    }
   }
 }

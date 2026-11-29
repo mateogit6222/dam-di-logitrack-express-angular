@@ -33,6 +33,16 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
+  @if (isLoading()) {
+  <ion-progress-bar type="indeterminate" aria-label="Cargando paquetes desde Supabase"></ion-progress-bar>
+  } @if (errorMessage(); as message) {
+  <div class="sync-alert" role="status" aria-live="polite">{{ message }}</div>
+  } @if (isLoading()) {
+  <ion-progress-bar type="indeterminate" aria-label="Cargando paquetes desde Supabase"></ion-progress-bar>
+  } @if (errorMessage(); as message) {
+  <div class="sync-alert" role="status" aria-live="polite">{{ message }}</div>
+  }
+
   <ion-list>
     @for (pkg of filteredPackages(); track pkg.id) {
     <ion-item-sliding #slidingItem>
